@@ -1,0 +1,30 @@
+name: Windows and macOS checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run unit and installer tests
+        run: python -m unittest discover -s tests -v
+        env:
+          PYTHONUTF8: '1'
+      - name: Exercise the Windows launcher
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: Japanese.cmd status
+      - name: Exercise the macOS launcher
+        if: runner.os == 'macOS'
+        run: ./Japanese.command status
